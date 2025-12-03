@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dach HR System - 薪酬与晋升管理系统</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Lucide Icons 组件
+        const TrendingUp = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+        
+        const RefreshCw = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+        );
+        
+        const Target = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+        );
+        
+        const Users = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        );
+        
+        const Trophy = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+        );
+        
+        const AlertTriangle = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        );
+        
+        const Calendar = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        );
+        
+        const Settings = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        );
+        
+        const Play = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+        );
+        
+        const Printer = ({ size = 24, className = "" }) => (
+            <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+        );
+
+        const DachHRSystem = () => {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [simParams, setSimParams] = useState({
+                period: '3月',
+                performance: '优秀',
+                previousBad: false,
+                conditionsMet: true
+            });
+            const [showReport, setShowReport] = useState(false);
+
+            // 体系概览页面
+            const OverviewPage = () => (
+                <div className="space-y-8">
+                    {/* Hero Section */}
+                    <div className="bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 rounded-3xl p-6 md:p-12 text-white relative overflow-hidden">
+                        <div className="absolute inset-0 opacity-10">
+                            <div className="absolute inset-0" style={{
+                                backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)',
+                                backgroundSize: '40px 40px'
+                            }}></div>
+                        </div>
+                        <div className="relative z-10">
+                            <h1 className="text-2xl md:text-4xl font-bold mb-4">按年度节奏运转的增长引擎</h1>
+                            <p className="text-base md:text-xl text-blue-100 mb-6 md:mb-8 max-w-3xl">
+                                Dach 的体系核心：一套统一的职等职级 + 宽带薪酬框架，配合年度固定的绩效评估节奏。确保每一分钱、每一次晋升、每一份期权都透明、可控。
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                                <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20 flex items-center gap-2">
+                                    <TrendingUp size={20} />
+                                    双通道发展 (M/P)
+                                </div>
+                                <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20 flex items-center gap-2">
+                                    <RefreshCw size={20} />
+                                    宽带薪酬
+                                </div>
+                                <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20 flex items-center gap-2">
+                                    <Target size={20} />
+                                    期权激励
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 静态结构和271法则 */}
+                    <div className="grid md:grid-cols-2 gap-6 md:gap-8">
+                        {/* 职等职级 */}
+                        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-lg border border-gray-100">
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="bg-blue-100 p-2 rounded-lg">
+                                    <Settings size={24} className="text-blue-600" />
+                                </div>
+                                <h2 className="text-2xl font-bold text-gray-800">静态结构：职等职级</h2>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-6 mb-6">
+                                <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-5 rounded-xl">
+                                    <h3 className="font-semibold text-purple-900 mb-2">管理序列 (M)</h3>
+                                    <p className="text-sm text-purple-700">带团队 / 经营责任</p>
+                                </div>
+                                <div className="bg-gradient-to-br from-cyan-50 to-cyan-100 p-5 rounded-xl">
+                                    <h3 className="font-semibold text-cyan-900 mb-2">专业序列 (P)</h3>
+                                    <p className="text-sm text-cyan-700">技术专家 / 个人贡献</p>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between py-3 border-b border-gray-200">
+                                    <span className="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold">RANK 12</span>
+                                    <span className="text-gray-700 font-medium">总经理 / 首席专家</span>
+                                </div>
+                                <div className="text-center text-gray-400 text-sm">⋮</div>
+                                <div className="flex items-center justify-between py-3 border-b border-gray-200">
+                                    <span className="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-bold">RANK 1</span>
+                                    <span className="text-gray-700 font-medium">实习生 / 助理</span>
+                                </div>
+                            </div>
+
+                            <div className="mt-6 bg-yellow-50 rounded-xl p-5">
+                                <h4 className="font-semibold text-gray-800 mb-3">带宽分级 (A/B/C)</h4>
+                                <div className="grid grid-cols-3 gap-3 text-center">
+                                    <div className="bg-white rounded-lg py-2 px-3 border border-yellow-200">
+                                        <span className="text-yellow-700 font-semibold text-sm">A档: 高档位</span>
+                                    </div>
+                                    <div className="bg-white rounded-lg py-2 px-3 border border-yellow-200">
+                                        <span className="text-yellow-700 font-semibold text-sm">B档: 中档位</span>
+                                    </div>
+                                    <div className="bg-white rounded-lg py-2 px-3 border border-yellow-200">
+                                        <span className="text-yellow-700 font-semibold text-sm">C档: 起步档位</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* 271法则 */}
+                        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-lg border border-gray-100">
+                            <div className="flex items-center gap-3 mb-6">
+                                <div className="bg-green-100 p-2 rounded-lg">
+                                    <Users size={24} className="text-green-600" />
+                                </div>
+                                <h2 className="text-2xl font-bold text-gray-800">绩效矩阵：271法则</h2>
+                            </div>
+
+                            <div className="space-y-4">
+                                {/* 优秀 20% */}
+                                <div className="border-l-4 border-green-500 bg-green-50 rounded-r-xl p-5">
+                                    <div className="flex items-start justify-between mb-2">
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-3xl font-bold text-green-600">20%</span>
+                                            <div>
+                                                <h3 className="font-bold text-green-900 flex items-center gap-2">
+                                                    优秀 (Top)
+                                                    <Trophy size={20} className="text-green-500" />
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-green-700">4月点调对象 + 晋升核心人选 + 期权上浮20%</p>
+                                </div>
+
+                                {/* 胜任 70% */}
+                                <div className="border-l-4 border-blue-500 bg-blue-50 rounded-r-xl p-5">
+                                    <div className="flex items-start justify-between mb-2">
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-3xl font-bold text-blue-600">70%</span>
+                                            <div>
+                                                <h3 className="font-bold text-blue-900 flex items-center gap-2">
+                                                    胜任 (Middle)
+                                                    <Users size={20} className="text-blue-500" />
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-blue-700">分为：胜任(30%) + 一般胜任(40%)。享受9月普调。</p>
+                                </div>
+
+                                {/* 差 10% */}
+                                <div className="border-l-4 border-red-500 bg-red-50 rounded-r-xl p-5">
+                                    <div className="flex items-start justify-between mb-2">
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-3xl font-bold text-red-600">10%</span>
+                                            <div>
+                                                <h3 className="font-bold text-red-900 flex items-center gap-2">
+                                                    差 (Bottom)
+                                                    <AlertTriangle size={20} className="text-red-500" />
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-red-700">进入PIP改进计划，无加薪，晋升冻结。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 体系核心闭环 */}
+                    <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-6 sm:p-8 text-white">
+                        <h2 className="text-xl sm:text-2xl font-bold mb-4">体系核心闭环</h2>
+                        <p className="text-gray-300 text-sm sm:text-lg mb-6">
+                            以"3月和9月"为核心评估节点，通过"4月点调 + 9月普调 + 固定晋升窗口 + 期权激励"形成年度闭环。
+                        </p>
+                        <button 
+                            onClick={() => setActiveTab('timeline')}
+                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 sm:px-8 py-2 sm:py-3 rounded-xl transition-colors inline-flex items-center gap-2 text-sm sm:text-base"
+                        >
+                            查看详细时间轴
+                            <Calendar size={20} />
+                        </button>
+                    </div>
+                </div>
+            );
+
+            // 年度时间轴页面
+            const TimelinePage = () => {
+                const timelineEvents = [
+                    {
+                        month: '1月 - 2月',
+                        title: '定格与目标',
+                        color: 'gray',
+                        items: [
+                            { icon: '📋', text: '全员签订《绩效目标书》。HR明确每位员工的当前格子（Rank/Grade）及薪酬带宽。' }
+                        ],
+                        details: ['关键词：起点对齐']
+                    },
+                    {
+                        month: '3月 (关键节点)',
+                        title: '年度总评 + 晋升资格判定',
+                        color: 'blue',
+                        items: [
+                            { icon: '✓', text: '绩效总评：汇总上年数据，强制分布271。' },
+                            { icon: '↗', text: '晋升窗口：本次优秀(2类) + 上期非差 + 硬性条件 = 提名资格。' }
+                        ]
+                    },
+                    {
+                        month: '4月',
+                        title: '点调加薪 (领先型策略)',
+                        color: 'green',
+                        items: [
+                            { icon: '💰', text: '仅针对前 20% 的优秀员工进行大幅加薪。' },
+                            { icon: '🎯', text: '目标：确保核心人才薪酬超越市场。' }
+                        ]
+                    },
+                    {
+                        month: '5月 - 8月',
+                        title: '日常运行 & PIP',
+                        color: 'gray',
+                        items: [
+                            { icon: '📊', text: '绩效改进计划执行期，后续纠偏。' },
+                            { icon: '🔄', text: '优胜劣汰。' }
+                        ]
+                    },
+                    {
+                        month: '9月 (综合大考)',
+                        title: '半年考 + 晋升 + 普调',
+                        color: 'purple',
+                        items: [
+                            { icon: '📝', text: '考核：第二次半年考核，完善年度画像。' },
+                            { icon: '🏆', text: '晋升：第二个晋升窗口。' },
+                            { icon: '💵', text: '普调：跟随型策略(约3.3%)。' }
+                        ],
+                        highlight: true,
+                        subDetails: [
+                            '优秀(1.5倍) / 胜任(1倍) / 一般(0.5倍) / 差(0)'
+                        ]
+                    },
+                    {
+                        month: '年末 / 次年初',
+                        title: '期权激励启动',
+                        color: 'pink',
+                        items: [
+                            { icon: '💎', text: '若公司业绩达成(>100%)，启动期权池。' },
+                            { icon: '⭐', text: '重点倾向 Rank5+ 满1年 或 Rank4满4年，连续两期优秀系数上浮20%。(最终发放视公司年度目标达成率而定)' }
+                        ]
+                    }
+                ];
+
+                return (
+                    <div className="max-w-5xl mx-auto">
+                        <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8">
+                            <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-4">年度时间轴全景</h1>
+                            <p className="text-gray-600 text-base md:text-lg">
+                                一年当中，所有"钱、title、期权"的变动，都围绕几个固定时间点和统一标准来运转。
+                            </p>
+                        </div>
+
+                        <div className="relative">
+                            {/* 时间轴线 */}
+                            <div className="absolute left-4 sm:left-8 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-400 via-purple-400 to-pink-400"></div>
+
+                            {/* 时间节点 */}
+                            <div className="space-y-8 sm:space-y-12">
+                                {timelineEvents.map((event, idx) => (
+                                    <div key={idx} className="relative pl-14 sm:pl-20">
+                                        {/* 节点圆点 */}
+                                        <div className={`absolute left-5 w-6 h-6 sm:w-8 sm:h-8 rounded-full border-4 border-white shadow-lg ${
+                                            event.color === 'blue' ? 'bg-blue-500' :
+                                            event.color === 'green' ? 'bg-green-500' :
+                                            event.color === 'purple' ? 'bg-purple-600' :
+                                            event.color === 'pink' ? 'bg-pink-500' :
+                                            'bg-gray-400'
+                                        }`}></div>
+
+                                        {/* 内容卡片 */}
+                                        <div className={`bg-white rounded-2xl p-4 sm:p-6 shadow-lg border-2 ${
+                                            event.highlight ? 'border-purple-300 bg-purple-50' : 'border-gray-100'
+                                        }`}>
+                                            <div className="mb-3">
+                                                <span className={`text-sm font-semibold px-3 py-1 rounded-full ${
+                                                    event.color === 'blue' ? 'bg-blue-100 text-blue-700' :
+                                                    event.color === 'green' ? 'bg-green-100 text-green-700' :
+                                                    event.color === 'purple' ? 'bg-purple-100 text-purple-700' :
+                                                    event.color === 'pink' ? 'bg-pink-100 text-pink-700' :
+                                                    'bg-gray-100 text-gray-700'
+                                                }`}>
+                                                    {event.month}
+                                                </span>
+                                            </div>
+                                            <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-4">{event.title}</h3>
+                                            
+                                            <div className="space-y-3">
+                                                {event.items.map((item, i) => (
+                                                    <div key={i} className="flex items-start gap-3 bg-white rounded-lg p-3">
+                                                        <span className="text-xl sm:text-2xl">{item.icon}</span>
+                                                        <p className="text-gray-700 flex-1">{item.text}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {event.subDetails && (
+                                                <div className="mt-4 bg-white border-l-4 border-purple-500 rounded-r-lg p-3 sm:p-4">
+                                                    {event.subDetails.map((detail, i) => (
+                                                        <p key={i} className="text-sm text-gray-600">{detail}</p>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            // 晋升推演页面
+            const PromotionPage = () => {
+                const handleSimulation = () => {
+                    setShowReport(true);
+                };
+
+                return (
+                    <div className="max-w-6xl mx-auto">
+                        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+                            {/* 左侧参数设置 */}
+                            <div className="bg-white rounded-2xl shadow-lg p-6">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <Settings size={24} className="text-blue-600" />
+                                    <h2 className="text-xl font-bold text-gray-800">场景参数设置</h2>
+                                </div>
+
+                                <div className="space-y-6">
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">当前时间节点</label>
+                                        <select 
+                                            value={simParams.period}
+                                            onChange={(e) => setSimParams({...simParams, period: e.target.value})}
+                                            className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        >
+                                            <option>3月 (总评+晋升窗口)</option>
+                                            <option>9月 (综合大考)</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-3">本次考核结果 (271)</label>
+                                        <div className="space-y-2">
+                                            <button
+                                                onClick={() => setSimParams({...simParams, performance: '优秀'})}
+                                                className={`w-full p-3 rounded-lg text-left font-medium transition-all ${
+                                                    simParams.performance === '优秀' 
+                                                        ? 'bg-green-100 border-2 border-green-500 text-green-800' 
+                                                        : 'bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100'
+                                                }`}
+                                            >
+                                                前20% (优秀)
+                                            </button>
+                                            <button
+                                                onClick={() => setSimParams({...simParams, performance: '胜任'})}
+                                                className={`w-full p-3 rounded-lg text-left font-medium transition-all ${
+                                                    simParams.performance === '胜任' 
+                                                        ? 'bg-blue-100 border-2 border-blue-500 text-blue-800' 
+                                                        : 'bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100'
+                                                }`}
+                                            >
+                                                中间70% (胜任)
+                                            </button>
+                                            <button
+                                                onClick={() => setSimParams({...simParams, performance: '差'})}
+                                                className={`w-full p-3 rounded-lg text-left font-medium transition-all ${
+                                                    simParams.performance === '差' 
+                                                        ? 'bg-red-100 border-2 border-red-500 text-red-800' 
+                                                        : 'bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100'
+                                                }`}
+                                            >
+                                                后10% (差)
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-3">其他条件</label>
+                                        <div className="space-y-3">
+                                            <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                                <input 
+                                                    type="checkbox"
+                                                    checked={simParams.previousBad}
+                                                    onChange={(e) => setSimParams({...simParams, previousBad: e.target.checked})}
+                                                    className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                                                />
+                                                <span className="text-sm text-gray-700">上一周期绩效"差"</span>
+                                            </label>
+                                            <label className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100">
+                                                <input 
+                                                    type="checkbox"
+                                                    checked={simParams.conditionsMet}
+                                                    onChange={(e) => setSimParams({...simParams, conditionsMet: e.target.checked})}
+                                                    className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                                                />
+                                                <span className="text-sm text-gray-700">硬性条件达标 (司龄/学历等)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <button 
+                                        onClick={handleSimulation}
+                                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 sm:py-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg"
+                                    >
+                                        <Play size={20} />
+                                        开始推演
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* 右侧推演结果 */}
+                            <div className="md:col-span-2">
+                                <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+                                    <div className="flex items-center justify-between mb-6">
+                                        <h2 className="text-2xl font-bold text-gray-800">推演结果报告</h2>
+                                        <span className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                                            Sim-ID: 2025-DACH
+                                        </span>
+                                    </div>
+
+                                    {!showReport ? (
+                                        <div className="text-center py-12 sm:py-16">
+                                            <div className="bg-gray-100 w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center mx-auto mb-4">
+                                                <Calendar size={40} className="text-gray-400" />
+                                            </div>
+                                            <p className="text-gray-500 text-base sm:text-lg">请在左侧设置参数并点击"开始推演"</p>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-6">
+                                            {/* 薪酬调整 */}
+                                            <div className="border-l-4 border-gray-300 bg-gray-50 rounded-r-xl p-4 sm:p-6">
+                                                <div className="flex items-center gap-3 mb-3">
+                                                    <div className="bg-gray-200 p-2 rounded-lg">
+                                                        💰
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="font-bold text-gray-800 text-lg">薪酬调整 (MONEY)</h3>
+                                                        <p className="text-sm text-gray-600">非调薪窗口</p>
+                                                    </div>
+                                                </div>
+                                                <p className="text-gray-700">
+                                                    {simParams.period === '3月' 
+                                                        ? '3月主要进行绩效总点。薪酬调整将在4月(点调)或9月(普调)落地。'
+                                                        : '9月是普调窗口，根据绩效等级调整薪酬。'}
+                                                </p>
+                                            </div>
+
+                                            {/* 晋升判定 */}
+                                            <div className={`border-l-4 rounded-r-xl p-4 sm:p-6 ${
+                                                simParams.performance === '优秀' && !simParams.previousBad && simParams.conditionsMet
+                                                    ? 'border-yellow-500 bg-yellow-50'
+                                                    : 'border-gray-300 bg-gray-50'
+                                            }`}>
+                                                <div className="flex items-center gap-3 mb-3">
+                                                    <div className={`p-2 rounded-lg ${
+                                                        simParams.performance === '优秀' && !simParams.previousBad && simParams.conditionsMet
+                                                            ? 'bg-yellow-200'
+                                                            : 'bg-gray-200'
+                                                    }`}>
+                                                        {simParams.performance === '优秀' && !simParams.previousBad && simParams.conditionsMet ? '🎯' : '⏸️'}
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="font-bold text-gray-800 text-lg">职级晋升 (PROMOTION)</h3>
+                                                        <p className="text-sm text-gray-600">
+                                                            {simParams.performance === '优秀' && !simParams.previousBad && simParams.conditionsMet
+                                                                ? '✅ 符合资格'
+                                                                : '❌ 资格受限'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <p className="text-gray-700">
+                                                    {simParams.performance === '优秀' && !simParams.previousBad && simParams.conditionsMet
+                                                        ? '恭喜！本次符合晋升所有条件。Dach体系要求晋升者具备持续稳定的高绩效表现，您已达标。'
+                                                        : simParams.performance !== '优秀'
+                                                        ? `当前绩效为"${simParams.performance}"，未达到晋升最低要求(需为"优秀")。`
+                                                        : simParams.previousBad
+                                                        ? '虽然本次优秀，但上一周期绩效为"差"，不符合晋升条件。'
+                                                        : '未满足硬性条件(司龄/学历/同岗时间等)。'}
+                                                </p>
+                                            </div>
+
+                                            {/* 期权激励 */}
+                                            <div className={`border-l-4 rounded-r-xl p-4 sm:p-6 ${
+                                                simParams.performance === '优秀' && !simParams.previousBad
+                                                    ? 'border-purple-500 bg-purple-50'
+                                                    : 'border-gray-300 bg-gray-50'
+                                            }`}>
+                                                <div className="flex items-center gap-3 mb-3">
+                                                    <div className={`p-2 rounded-lg ${
+                                                        simParams.performance === '优秀' && !simParams.previousBad
+                                                            ? 'bg-purple-200'
+                                                            : 'bg-gray-200'
+                                                    }`}>
+                                                        💎
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="font-bold text-gray-800 text-lg">期权池重点候选</h3>
+                                                        <p className="text-sm text-gray-600">
+                                                            {simParams.performance === '优秀' && !simParams.previousBad
+                                                                ? '✅ 核心对象'
+                                                                : '❌ 暂不符合'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <p className="text-gray-700">
+                                                    {simParams.performance === '优秀' && !simParams.previousBad
+                                                        ? '优秀员工是期权激励的核心对象。若连续两期优秀，系数将上浮20%。(最终发放视公司年度目标达成率而定)'
+                                                        : '期权仅面向持续优秀的核心人才。'}
+                                                </p>
+                                            </div>
+
+                                            {/* 导出按钮 */}
+                                            <div className="flex justify-end gap-3 pt-4">
+                                                <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-6 py-3 rounded-lg transition-colors flex items-center gap-2">
+                                                    <Printer size={18} />
+                                                    导出报告
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+                    {/* Header */}
+                    <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="bg-blue-600 p-2 rounded-lg">
+                                        <svg className="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none">
+                                            <circle cx="12" cy="8" r="2" fill="currentColor"/>
+                                            <circle cx="6" cy="16" r="2" fill="currentColor"/>
+                                            <circle cx="18" cy="16" r="2" fill="currentColor"/>
+                                            <path d="M12 10v4M10 14l-2 0M16 14l-2 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Dach HR System</h1>
+                                        <p className="text-xs sm:text-sm text-gray-500">薪酬与晋升年度管理系统</p>
+                                    </div>
+                                </div>
+                                
+                                <nav className="flex gap-1 overflow-x-auto whitespace-nowrap -mx-2 px-2">
+                                    <button
+                                        onClick={() => setActiveTab('overview')}
+                                        className={`px-4 sm:px-6 py-2 text-sm sm:text-base rounded-lg font-medium transition-colors ${
+                                            activeTab === 'overview' 
+                                                ? 'bg-blue-600 text-white' 
+                                                : 'text-gray-600 hover:bg-gray-100'
+                                        }`}
+                                    >
+                                        体系概览
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('timeline')}
+                                        className={`px-4 sm:px-6 py-2 text-sm sm:text-base rounded-lg font-medium transition-colors ${
+                                            activeTab === 'timeline' 
+                                                ? 'bg-blue-600 text-white' 
+                                                : 'text-gray-600 hover:bg-gray-100'
+                                        }`}
+                                    >
+                                        年度时间轴
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('promotion')}
+                                        className={`px-4 sm:px-6 py-2 text-sm sm:text-base rounded-lg font-medium transition-colors ${
+                                            activeTab === 'promotion' 
+                                                ? 'bg-blue-600 text-white' 
+                                                : 'text-gray-600 hover:bg-gray-100'
+                                        }`}
+                                    >
+                                        晋升计算器
+                                    </button>
+                                </nav>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+                        {activeTab === 'overview' && <OverviewPage />}
+                        {activeTab === 'timeline' && <TimelinePage />}
+                        {activeTab === 'promotion' && <PromotionPage />}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-white border-t border-gray-200 mt-16">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+                            <p className="text-center text-gray-500 text-sm">
+                                © 2025 Dach HR System · 基于年度节奏的薪酬与晋升管理体系
+                            </p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<DachHRSystem />, document.getElementById('root'));
+    </script>
+</body>
+</html>
